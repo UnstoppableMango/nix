@@ -70,8 +70,7 @@ in
     };
 
     ci = {
-      # Without a `herculesCI` output Hercules builds a default job from the
-      # standard outputs, so off keeps the output and gives it no jobs.
+      # Hercules gives a flake with no `herculesCI` output a default job.
       hercules.enable = mkOption {
         type = types.bool;
         default = true;
