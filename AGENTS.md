@@ -76,7 +76,7 @@ Keep it free of anything repo-specific: `modules/default.nix` imports it into th
 
 `.github/workflows/ci-health.yml` keeps the pinned "Nix CI health" issue here: a table of every public repo's open `ci-health` issue, written by the reusable workflow in unmango/ci, red repos first.
 It runs hourly, and pages through ntfy (the `NTFY_TOPIC` secret) once a day for each `main` that has been red for a whole day; Monday's run also comments a digest of slow, unknown and stale repos.
-The code is `.github/actions/ci-health/aggregate.mjs`, a dependency-free module run through `actions/github-script`; `checks.ci-health` runs its `node --test` suite and `tsc`.
+The logic is unmango/ci's `health-aggregate` action.
 
 ### Templates
 
