@@ -65,7 +65,7 @@ awxkit, chart-releaser, kubectl-get-all, kubectl-get-resources, kubectl-slice, m
 ### Flake modules
 
 `modules/ci/` is `flakeModules.ci`, which every Nix repo imports to join CI (see the Nix CI spec in UnstoppableMango/nixos `docs/nix-ci.md`).
-It sets `herculesCI`: `ciSystems` defaults to `x86_64-linux`, `onPush.default` builds checks and packages, and `onSchedule.nightly` (04:00 UTC) builds devShells and whatever `ci.nightly` moves off the default.
+It sets `herculesCI`: `ciSystems` defaults to `x86_64-linux`, `onPush.default` builds checks and packages, and `onSchedule.nightly` (04:00 UTC) builds devShells and whatever `ci.nightly` moves off the default, then pushes every output, each devShell as its `inputDerivation`, to attic unless `ci.attic.enable` is off.
 `ci.exclude` drops outputs from every job.
 `perSystem.ci.fixup.steps` become `apps.<system>.renovate-fixup`, which does nothing when there are none.
 It declares `flake.herculesCI` as an attribute set because nix-systems' module also sets `ciSystems`, and flake-parts refuses two raw definitions of one output.

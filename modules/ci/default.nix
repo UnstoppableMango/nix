@@ -34,10 +34,14 @@ let
     withSystem system (
       { pkgs, ... }:
       let
-        paths = lib.concatMap (type: lib.attrValues (outputs type system)) [
-          "checks"
-          "packages"
-        ];
+        # A shell doesn't reference its inputs; its inputDerivation's closure does.
+        shells = map (shell: shell.inputDerivation) (lib.attrValues (outputs "devShells" system));
+        paths =
+          lib.concatMap (type: lib.attrValues (outputs type system)) [
+            "checks"
+            "packages"
+          ]
+          ++ shells;
       in
       {
         attic-push = (hercules-ci-effects.lib.withPkgs pkgs).mkEffect {
@@ -89,9 +93,11 @@ in
         };
       };
 
-      # Off until gaea's bare-metal agents, which lack the `attic` secret, stop
-      # taking tasks (UnstoppableMango/nixos#530).
-      attic.enable = lib.mkEnableOption "the nightly effect pushing every default and nightly check and package to attic";
+      attic.enable = mkOption {
+        type = types.bool;
+        default = true;
+        description = "Whether the nightly effect pushes every check, package and devShell to attic.";
+      };
 
       nightly = {
         checks = nameList // {
