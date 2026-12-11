@@ -6,7 +6,7 @@
   pkgs,
   lib,
   runCommand,
-  emptyDirectory,
+  mkShell,
   writeText,
 }:
 let
@@ -28,8 +28,11 @@ let
         perSystem._module.args.pkgs = pkgs;
       };
 
+  shell = mkShell { name = "shell"; };
+
   bare = consumer { };
   off = consumer { ci.hercules.enable = false; };
+  noAttic = consumer { ci.attic.enable = false; };
   # nix-systems also sets ciSystems.
   beside = consumer systems.flakeModule;
 
@@ -38,8 +41,8 @@ let
     flake.herculesCI.ciSystems = lib.mkForce [ system ];
 
     ci = {
-      attic.enable = true;
       exclude.packages = [ "broken" ];
+      exclude.devShells = [ "excluded" ];
       nightly.packages = [ "flaky" ];
     };
 
@@ -50,7 +53,10 @@ let
         flaky = writeText "flaky" "";
       };
       checks.fmt = writeText "fmt" "";
-      devShells.default = emptyDirectory;
+      devShells = {
+        default = shell;
+        excluded = mkShell { name = "excluded"; };
+      };
 
       ci.fixup.steps = [
         "touch fixed"
@@ -91,8 +97,11 @@ assert
     "fmt"
     "flaky"
   ]
-  && !lib.hasInfix "-broken" effectScript;
-assert !bare.herculesCI.onSchedule.nightly.outputs ? effects;
+  && lib.hasInfix (builtins.unsafeDiscardStringContext "${shell.inputDerivation}") effectScript
+  && !lib.hasInfix "-broken" effectScript
+  && !lib.hasInfix "-excluded" effectScript;
+assert builtins.attrNames bare.herculesCI.onSchedule.nightly.outputs.effects == [ "x86_64-linux" ];
+assert !noAttic.herculesCI.onSchedule.nightly.outputs ? effects;
 assert off.herculesCI.onPush == { };
 assert !off.herculesCI ? onSchedule;
 assert off.herculesCI.ciSystems == [ "x86_64-linux" ];
