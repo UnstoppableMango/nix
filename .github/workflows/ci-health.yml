@@ -20,7 +20,7 @@ jobs:
       issues: write
     steps:
       # The weekly run only adds the digest, so a streak never pages twice in one hour.
-      - uses: unmango/ci/.github/actions/health-aggregate@d3e3adbd4d41c2073162f7ad291f3531bd1e4501
+      - uses: unmango/ci/.github/actions/health-aggregate@755d205a856dd8a1a0b43c818a9e2b7ca21cd23f
         with:
           digest: ${{ github.event.schedule == '37 13 * * 1' }}
           page: ${{ github.event.schedule == '7 * * * *' }}
