@@ -33,6 +33,7 @@ let
   bare = consumer { };
   off = consumer { ci.hercules.enable = false; };
   noAttic = consumer { ci.attic.enable = false; };
+  pinned = consumer { ci.nightly.minute = 7; };
   # nix-systems also sets ciSystems.
   beside = consumer systems.flakeModule;
 
@@ -75,11 +76,9 @@ assert
     checks = [ "fmt" ];
     packages = [ "app" ];
   };
-assert
-  onSchedule.nightly.when == {
-    hour = [ 4 ];
-    minute = 0;
-  };
+assert onSchedule.nightly.when.hour == [ 4 ];
+assert onSchedule.nightly.when.minute != bare.herculesCI.onSchedule.nightly.when.minute;
+assert pinned.herculesCI.onSchedule.nightly.when.minute == 7;
 assert
   names onSchedule.nightly.outputs == {
     checks = [ ];
