@@ -2,6 +2,7 @@
 {
   config,
   lib,
+  inputs,
   flake-parts-lib,
   withSystem,
   ...
@@ -20,6 +21,17 @@ let
 
   # Names missing on a system are skipped.
   pick = attrs: wanted: lib.filterAttrs (name: _: builtins.elem name wanted) attrs;
+
+  # Hercules gives the repository name only to a `herculesCI` function; these names stand in.
+  minuteSeed = {
+    inputs = lib.attrNames inputs;
+  }
+  // lib.genAttrs [ "checks" "packages" "devShells" ] (
+    type: forCiSystems (system: lib.attrNames (outputs type system))
+  );
+  hashedMinute = lib.mod (lib.fromHexString (
+    builtins.substring 0 8 (builtins.hashString "sha256" (builtins.toJSON minuteSeed))
+  )) 60;
 
   job =
     select:
@@ -106,6 +118,12 @@ in
         packages = nameList // {
           description = "Packages moved from `onPush.default` to the nightly job.";
         };
+        minute = mkOption {
+          type = types.ints.between 0 59;
+          default = hashedMinute;
+          defaultText = lib.literalMD "a hash of the flake's input and output names";
+          description = "Minute of the 04:00 UTC hour the nightly job starts at. The default spreads repos across the hour, and moves when an input or output is added or removed.";
+        };
       };
     };
 
@@ -136,7 +154,7 @@ in
         onSchedule.nightly = {
           when = {
             hour = [ 4 ];
-            minute = 0;
+            inherit (cfg.nightly) minute;
           };
           outputs =
             job pick
